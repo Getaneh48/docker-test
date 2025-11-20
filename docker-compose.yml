@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:latest
+    container_name: mysql_db
+    volumes:
+      - db_datas:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: todoapp
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "--password=rootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 50
+      start_period: 10s     
+  web:
+    build:
+      context: ./app
+      dockerfile: ./Dockerfile
+    container_name: express_app2
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=rootpass
+      - DB_NAME=todoapp
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db_datas:
