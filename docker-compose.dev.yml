@@ -1,0 +1,6 @@
+services:
+  web:
+    # Development-only mounts: bind host ./app into the container workspace
+    volumes:
+      - ./app:/workspaces/docker-test:cached
+      - node_modules:/workspaces/docker-test/node_modules

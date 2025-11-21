@@ -1,5 +1,5 @@
 FROM node:latest
-WORKDIR /app
+WORKDIR /workspaces/docker-test
 COPY ./package*.json ./
 RUN npm install
 COPY . .

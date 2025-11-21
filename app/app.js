@@ -42,6 +42,28 @@ app.get('/', async (req, res) => {
   }
 });
 
+app.post('/todos', express.json(), async (req, res) => {
+  const { title } = req.body;
+  if (!title) {
+    return res.status(400).send("Title is required");
+  }
+  try {
+    const [result] = await db.execute("INSERT INTO todos (title) VALUES (?)", [title]);
+    res.status(201).send({ id: result.insertId, title, completed: false });
+  } catch (err) {
+    res.status(500).send("Error inserting todo: " + err.message);
+  }
+});
+
+app.get('/todos', async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT * FROM todos");
+    res.send(rows);
+  } catch (err) {
+    res.status(500).send("Error fetching todos: " + err.message);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
 });
